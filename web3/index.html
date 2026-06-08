@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise For You</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght=0,600;0,800;1,400&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- UTAMA & BASE STYLE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #030105;
+            color: #f6ebeb;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            perspective: 1500px;
+        }
+
+        /* --- BACKGROUND KAYA EFEK (NEBULA, STARS & AURORA) --- */
+        .nebula-bg {
+            position: fixed;
+            top: -20%; left: -20%;
+            width: 140%; height: 140%;
+            z-index: 1;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(138, 43, 226, 0.23) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 105, 180, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 10, 25, 1) 0%, transparent 100%);
+            filter: blur(20px);
+            animation: nebulaRotate 25s ease-in-out infinite alternate;
+        }
+        @keyframes nebulaRotate {
+            0% { transform: scale(1) rotate(0deg) translate(0px, 0px); }
+            100% { transform: scale(1.1) rotate(5deg) translate(-30px, 20px); }
+        }
+
+        .stars-container {
+            position: fixed;
+            width: 100%; height: 100%;
+            top: 0; left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.1; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 0 4px #fff); }
+        }
+
+        .aurora-wave {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(201, 160, 220, 0.15) 0%, transparent 60%);
+            z-index: 1;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            filter: blur(40px);
+            animation: auroraMove 8s ease-in-out infinite alternate;
+        }
+        @keyframes auroraMove {
+            0% { transform: translate(-55%, -45%) scale(0.9); }
+            100% { transform: translate(-45%, -55%) scale(1.1); }
+        }
+
+        .glow-orb {
+            position: fixed; width: 350px; height: 350px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,160,220,0.2), transparent 70%);
+            filter: blur(60px); z-index: 1; pointer-events: none; transition: transform 0.3s ease-out;
+        }
+        .glow-orb:nth-child(1) { top: 10%; left: -5%; }
+        .glow-orb:nth-child(2) { bottom: 10%; right: -5%; background: radial-gradient(circle, rgba(255,128,171,0.15), transparent 70%); }
+
+        /* --- KELOPAK BUNGA & PARTIKEL CAHAYA --- */
+        .petal {
+            position: fixed;
+            top: -20px;
+            background: linear-gradient(135deg, #ffb6d5, #ffd1e8);
+            border-radius: 50% 0 50% 0;
+            pointer-events: none;
+            z-index: 3;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+            15% { opacity: 0.75; }
+            90% { opacity: 0.75; }
+            100% { transform: translateY(105vh) rotate(540deg) translateX(100px); opacity: 0; }
+        }
+
+        .light-particle {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 10px var(--glow-color);
+            pointer-events: none;
+            z-index: 2;
+            animation: floatUp linear forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) scale(0); opacity: 0; }
+            20% { opacity: var(--max-opacity); transform: translateY(80vh) scale(1); }
+            80% { opacity: var(--max-opacity); }
+            100% { transform: translateY(-5vh) scale(0.5); opacity: 0; }
+        }
+
+        /* --- ANIMASI TRANSISI HALAMAN BARU --- */
+        .page {
+            position: absolute;
+            width: 90%;
+            max-width: 420px;
+            min-height: 440px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 5;
+            
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transform: scale(0.7) translateZ(-300px) rotateX(20deg);
+            filter: blur(15px);
+            
+            transition: 
+                opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1),
+                filter 0.8s ease,
+                visibility 0.8s;
+
+            padding: 35px 25px;
+            border-radius: 24px;
+            background: rgba(15, 10, 25, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                        inset 0 0 20px rgba(255, 255, 255, 0.03);
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+            transform: scale(1) translateZ(0) rotateX(0deg);
+            filter: blur(0px);
+            z-index: 6;
+        }
+
+        .page.exit {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.2) translateZ(150px) rotateX(-10deg);
+            filter: blur(10px);
+            z-index: 4;
+        }
+
+        /* --- PENYELARASAN COUNTDOWN (HALAMAN 2) --- */
+        .countdown-box {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .counter-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid rgba(201, 160, 220, 0.1);
+            border-top: 3px solid #c9a0dc;
+            border-right: 3px solid #ff80ab;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            top: 0; left: 0;
+        }
+        .counter-number { 
+            position: relative; 
+            font-size: 40px; 
+            font-family: 'Playfair Display', serif; 
+            font-weight: 800; 
+            color: #fff; 
+            line-height: 1;
+            margin: 0; padding: 0;
+            z-index: 10;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- ELEMEN DEKORASI & TOMBOL --- */
+        .btn-gold {
+            position: relative;
+            background: linear-gradient(45deg, #c9a0dc, #ff80ab);
+            border: none;
+            color: #060409;
+            padding: 15px 40px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(201, 160, 220, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 35px;
+            overflow: hidden;
+            animation: buttonPulse 2s infinite ease-in-out;
+        }
+        @keyframes buttonPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(201, 160, 220, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(255, 128, 171, 0.6); }
+        }
+        .btn-gold::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: all 0.5s ease;
+        }
+        .btn-gold:hover::before { left: 100%; }
+        .btn-gold:hover { transform: translateY(-5px) scale(1.05); }
+
+        .gold-line {
+            width: 160px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #c9a0dc, #ff80ab, transparent);
+            background-size: 200% 100%;
+            animation: moveGradient 3s linear infinite;
+            margin: 20px 0;
+        }
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* --- HALAMAN ISI --- */
+        #page1 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px; font-style: italic; font-weight: 700;
+            background: linear-gradient(45deg, #ffffff, #e1bee7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 1.4;
+        }
+        #page1 p { font-size: 11px; letter-spacing: 5px; color: #b39ddb; text-transform: uppercase; }
+
+        #page3 h1 {
+            font-family: 'Playfair Display', serif; font-size: 46px; font-weight: 800;
+            background: linear-gradient(45deg, #fff 20%, #c9a0dc 50%, #ff80ab 80%);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: textShine 4s linear infinite; margin-bottom: 8px;
+        }
+        @keyframes textShine { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+        #page3 p { font-size: 13px; color: #b39ddb; font-style: italic; }
+
+        /* --- 💖 BAGIAN BARU: HIASAN ADVANCED UNTUK SLIDE FOTO-FOTO 💖 --- */
+        .photo-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 16px; 
+            width: 100%; 
+            margin-bottom: 10px; 
+        }
+        
+        /* Frame Foto Bergaya Polaroid Kaca Keren */
+        .grid-item {
+            position: relative;
+            width: 100%; 
+            aspect-ratio: 1/1; 
+            border-radius: 16px; 
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+            /* Bingkai polaroid kaca tipis */
+            padding: 6px 6px 14px 6px; 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6), 
+                        inset 0 0 15px rgba(255, 255, 255, 0.05);
+            animation: floatCard 4s ease-in-out infinite alternate;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        /* Efek Bergelombang Durasi Acak */
+        .grid-item:nth-child(2) { animation-delay: 0.5s; }
+        .grid-item:nth-child(3) { animation-delay: 1s; }
+        .grid-item:nth-child(4) { animation-delay: 1.5s; }
+
+        /* Hiasan Kilau Cahaya Sudut */
+        .grid-item::after {
+            content: '✨';
+            position: absolute;
+            top: 4px; right: 6px;
+            font-size: 10px;
+            opacity: 0.7;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .grid-item img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            border-radius: 10px; /* Foto bagian dalam ikut membulat manis */
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); 
+        }
+        
+        /* Efek Sorot Foto di Grid */
+        .grid-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            border-color: rgba(255, 128, 171, 0.5);
+            box-shadow: 0 20px 40px rgba(255, 128, 171, 0.25);
+        }
+        .grid-item:hover img { transform: scale(1.12); }
+
+        /* Hiasan Khusus untuk Slide Surat Foto Tunggal (Halaman 5) */
+        .letter-container { 
+            width: 100%; 
+            background: rgba(255, 255, 255, 0.02); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            border-radius: 24px; 
+            padding: 22px; 
+        }
+        
+        /* Frame Foto Utama Surat */
+        .letter-photo {
+            position: relative;
+            width: 100%; 
+            aspect-ratio: 1.1 / 1; 
+            border-radius: 20px; 
+            overflow: hidden; 
+            margin-bottom: 25px;
+            padding: 8px 8px 20px 8px; /* Lebih tebal di bawah ala Polaroid premium */
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7); 
+            border: 1px solid rgba(201,160,220,0.3);
+            animation: floatCard 5s ease-in-out infinite alternate;
+            transition: all 0.6s ease;
+        }
+        
+        /* Hiasan Pita Berpendar di Atas Foto Surat */
+        .letter-photo::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 50px; height: 12px;
+            background: linear-gradient(90deg, rgba(201,160,220,0.4), rgba(255,128,171,0.4));
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+
+        .letter-photo img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            border-radius: 14px;
+        }
+        
+        .letter-photo:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px rgba(201, 160, 220, 0.3);
+        }
+
+        @keyframes floatCard { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+        
+        .typewriter-text { font-size: 14px; line-height: 1.8; color: #e1bee7; min-height: 100px; text-align: left; font-weight: 300; }
+
+        #page6 h2 {
+            font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #ff80ab, #c9a0dc, #ffffff);
+            background-size: 300% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: textShine 5s linear infinite; filter: drop-shadow(0 0 20px rgba(255,128,171,0.4)); margin-bottom: 12px;
+        }
+
+        /* --- CANVAS & PARTIKEL INTERAKTIF --- */
+        #fireworksCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+        .sparkle-tail { position: fixed; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; z-index: 999; animation: tailFade 1s linear forwards; }
+        @keyframes tailFade { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(0) translateY(12px); opacity: 0; } }
+        .click-heart { position: fixed; pointer-events: none; z-index: 9999; font-size: 26px; animation: heartExplode 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+        @keyframes heartExplode { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1.5) rotate(var(--r)); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="nebula-bg"></div>
+    <div class="stars-container" id="starsBase"></div>
+    <div class="aurora-wave"></div>
+    <div class="glow-orb" id="orb1"></div>
+    <div class="glow-orb" id="orb2"></div>
+
+    <audio id="bgMusic" src="musik.mp3" autoplay loop muted playsinline></audio>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="page active" id="page1">
+        <p>For You, My Everything</p>
+        <div class="gold-line"></div>
+        <h2>A Little Surprise<br>Made With Love</h2>
+        <div class="gold-line"></div>
+        <button class="btn-gold" onclick="nextPage(2); startCountdown();">Open Gift</button>
+    </div>
+
+    <div class="page" id="page2">
+        <div class="countdown-box">
+            <div class="counter-circle"></div>
+            <div class="counter-number" id="countdownNum">3</div>
+        </div>
+        <p style="margin-top: 35px; font-size: 11px; letter-spacing: 2px; color: #b39ddb;">PREPARING SOMETHING FOR YOU...</p>
+    </div>
+
+    <div class="page" id="page3">
+        <p style="font-size: 11px; letter-spacing: 4px; color: #b39ddb; text-transform: uppercase;">Celebration Of</p>
+        <div class="gold-line"></div>
+        <h1 id="namaPacar">Maulida Isnaini</h1>
+        <p>Everything about you matters to me.</p>
+        <div class="gold-line"></div>
+        <button class="btn-gold" onclick="nextPage(4)">Let's Begin ✨</button>
+    </div>
+
+    <div class="page" id="page4">
+        <p style="font-size: 11px; letter-spacing: 3px; margin-bottom: 20px; color: #b39ddb;">ALL ABOUT YOU</p>
+        <div class="photo-grid">
+            <div class="grid-item"><img src="foto1.jpg" alt="Moments 1"></div>
+            <div class="grid-item"><img src="foto2.jpg" alt="Moments 2"></div>
+            <div class="grid-item"><img src="foto3.jpg" alt="Moments 3"></div>
+            <div class="grid-item"><img src="foto4.jpg" alt="Moments 4"></div>
+        </div>
+        <button class="btn-gold" onclick="startLetters()">Continue 💜</button>
+    </div>
+
+    <div class="page" id="page5">
+        <p style="font-size: 11px; letter-spacing: 3px; margin-bottom: 15px; color: #b39ddb;">A MESSAGE JUST FOR YOU</p>
+        <div class="letter-container">
+            <div class="letter-photo">
+                <img id="currentLetterImg" src="foto1.jpg" alt="Letter Visual">
+            </div>
+            <div class="typewriter-text" id="letterText"></div>
+        </div>
+        <button class="btn-gold" id="letterBtn" onclick="nextLetter()">Next Message</button>
+    </div>
+
+    <div class="page" id="page6">
+        <p style="font-size: 11px; letter-spacing: 4px; color: #b39ddb;">THANK YOU FOR BEING HERE</p>
+        <div class="gold-line"></div>
+        <h2>Happy Birthday! ❤️</h2>
+        <p>You deserve all the good things in life.</p>
+        <div class="gold-line"></div>
+        <button class="btn-gold" onclick="resetGift()">This Message Is From Jay 🔁</button>
+    </div>
+
+    <script>
+        const suratData = [
+            { foto: "foto1.jpg", teks: "Di antara semua hal baik yang terjadi dalam hidupku, kamu adalah salah satu yang paling berarti dan selalu ingin aku jaga dalam ingatan." },
+            { foto: "foto2.jpg", teks: "Kamu mungkin tidak sadar, tapi kehadiranmu selalu bisa membuat hari yang berat terasa lebih ringan dan penuh warna." },
+            { foto: "foto3.jpg", teks: "Aku tidak butuh hal besar untuk bahagia, cukup melihat kamu tersenyum dan tahu kamu baik-baik saja sudah cukup bagiku." },
+            { foto: "foto4.jpg", teks: "Dan di setiap perjalanan hidupku, aku selalu bersyukur pernah mengenalmu, karena kamu memberi arti yang tidak bisa dijelaskan dengan kata-kata." }
+        ];
+        
+        let currentSlide = 0;
+        let activePage = 1;
+        let mainEffectsInterval;
+        let isFinalPage = false;
+
+        // --- SISTEM PEMBUATAN BINTANG LATAR BELAKANG ---
+        function initStars() {
+            const container = document.getElementById('starsBase');
+            const totalStars = 45;
+            for(let i=0; i<totalStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 2 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+                container.appendChild(star);
+            }
+        }
+        initStars();
+
+        // --- MANAJER EFEK (KELOPAK BUNGA & PARTIKEL CAHAYA GAIB) ---
+        function createPetal() {
+            const p = document.createElement("div");
+            p.className = "petal";
+            p.style.left = Math.random() * window.innerWidth + "px";
+            const size = Math.random() * 8 + 6;
+            p.style.width = size + "px"; p.style.height = size + "px";
+            p.style.animationDuration = Math.random() * 3 + 4 + "s"; 
+            document.body.appendChild(p);
+            setTimeout(() => { p.remove(); }, 7000);
+        }
+
+        function createLightParticle() {
+            const lp = document.createElement("div");
+            lp.className = "light-particle";
+            lp.style.left = Math.random() * window.innerWidth + "px";
+            const size = Math.random() * 4 + 2;
+            lp.style.width = size + "px"; lp.style.height = size + "px";
+            
+            const colors = ['#ff80ab', '#c9a0dc', '#fffbbf', '#ffffff'];
+            const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+            lp.style.setProperty('--glow-color', chosenColor);
+            lp.style.background = chosenColor;
+            
+            lp.style.setProperty('--max-opacity', Math.random() * 0.5 + 0.3);
+            lp.style.animationDuration = Math.random() * 4 + 5 + "s";
+            
+            document.body.appendChild(lp);
+            setTimeout(() => { lp.remove(); }, 9000);
+        }
+
+        function startGlobalEffects() {
+            mainEffectsInterval = setInterval(() => {
+                createPetal();
+                if(Math.random() < 0.7) {
+                    createLightParticle();
+                }
+            }, 250);
+        }
+        startGlobalEffects();
+
+        // --- SISTEM MUSIK LANGSUNG PLAY OTOMATIS (SUPREME FADE-IN) ---
+        function autoPlayMusic() {
+            const music = document.getElementById('bgMusic');
+            music.muted = false;
+            music.volume = 0;
+            music.play().then(() => {
+                let vol = 0;
+                const fadeInterval = setInterval(() => {
+                    if (vol < 1) {
+                        vol += 0.05;
+                        music.volume = Math.min(vol, 1);
+                    } else { clearInterval(fadeInterval); }
+                }, 150);
+            }).catch(e => {
+                console.log("Autoplay ditahan browser.");
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', autoPlayMusic);
+
+        window.addEventListener('click', () => {
+            const music = document.getElementById('bgMusic');
+            if (music.muted || music.paused) {
+                autoPlayMusic();
+            }
+        }, { once: true });
+
+        // --- SISTEM PERPINDAHAN HALAMAN 3D DEEP BLUR ---
+        function nextPage(pageNum) {
+            const currentPage = document.querySelector('.page.active');
+            
+            if (currentPage) {
+                currentPage.classList.remove('active');
+                currentPage.classList.add('exit');
+                
+                setTimeout(() => {
+                    currentPage.classList.remove('exit');
+                }, 900);
+            }
+
+            const incomingPage = document.getElementById(`page${pageNum}`);
+            setTimeout(() => {
+                incomingPage.classList.add('active');
+            }, 50);
+
+            activePage = pageNum;
+
+            if(pageNum === 6) {
+                isFinalPage = true;
+                initFireworks(); 
+            } else {
+                isFinalPage = false;
+            }
+        }
+
+        // --- SISTEM HITUNG MUNDUR ---
+        function startCountdown() {
+            let count = 3;
+            const countNumEl = document.getElementById('countdownNum');
+            const interval = setInterval(() => {
+                count--;
+                if(count > 0) {
+                    countNumEl.innerText = count;
+                } else {
+                    clearInterval(interval);
+                    nextPage(3);
+                }
+            }, 1000);
+        }
+
+        function startLetters() {
+            currentSlide = 0;
+            nextPage(5);
+            displayLetter();
+        }
+
+        function displayLetter() {
+            const data = suratData[currentSlide];
+            document.getElementById('currentLetterImg').src = data.foto;
+            const textEl = document.getElementById('letterText');
+            textEl.innerHTML = "";
+            
+            let i = 0;
+            const btn = document.getElementById('letterBtn');
+            btn.style.pointerEvents = "none"; 
+            
+            function type() {
+                if (i < data.teks.length) {
+                    textEl.innerHTML += data.teks.charAt(i);
+                    i++;
+                    setTimeout(type, 35); 
+                } else {
+                    btn.style.pointerEvents = "auto"; 
+                    if(currentSlide === suratData.length - 1) {
+                        btn.innerText = "Finish 🎁";
+                    } else {
+                        btn.innerText = "Next Message";
+                    }
+                }
+            }
+            type();
+        }
+
+        function nextLetter() {
+            if(currentSlide < suratData.length - 1) {
+                currentSlide++;
+                displayLetter();
+            } else {
+                nextPage(6);
+            }
+        }
+
+        function resetGift() {
+            currentSlide = 0;
+            document.getElementById('countdownNum').innerText = "3";
+            document.getElementById('letterBtn').innerText = "Next Message";
+            stopFireworks();
+            nextPage(1);
+        }
+
+        // --- INTERAKTIF: PARALLAX MOVE ---
+        window.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.clientX) / 20;
+            const y = (window.innerHeight / 2 - e.clientY) / 20;
+            document.getElementById('orb1').style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+            document.getElementById('orb2').style.transform = `translate(${-x}px, ${-y}px) scale(1.05)`;
+        });
+
+        // --- INTERAKTIF: JEJAK KURSOR MEWAH ---
+        window.addEventListener('mousemove', (e) => {
+            if(Math.random() < 0.3) {
+                const tail = document.createElement('div');
+                tail.className = 'sparkle-tail';
+                tail.style.left = e.clientX + 'px';
+                tail.style.top = e.clientY + 'px';
+                const colors = ['#ff80ab', '#c9a0dc', '#fff', '#e1bee7'];
+                tail.style.background = colors[Math.floor(Math.random() * colors.length)];
+                document.body.appendChild(tail);
+                setTimeout(() => { tail.remove(); }, 1000);
+            }
+        });
+
+        // --- LEDAKAN PARTIKEL EMOJI ---
+        window.addEventListener('click', (e) => {
+            if (isFinalPage) {
+                const emojis = ['❤️', '✨', '🌸', '🥰', '💖', '👑'];
+                for (let k = 0; k < 6; k++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'click-heart';
+                    heart.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+                    heart.style.left = e.clientX + 'px'; heart.style.top = e.clientY + 'px';
+                    
+                    const targetX = (Math.random() - 0.5) * 260 + 'px';
+                    const targetY = (Math.random() - 0.8) * 260 - 60 + 'px';
+                    const targetRotate = (Math.random() - 0.5) * 360 + 'deg';
+                    
+                    heart.style.setProperty('--x', targetX);
+                    heart.style.setProperty('--y', targetY);
+                    heart.style.setProperty('--r', targetRotate);
+                    
+                    document.body.appendChild(heart);
+                    setTimeout(() => { heart.remove(); }, 900);
+                }
+            }
+        });
+
+        // --- FIREWORKS CANVAS ENGINE ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationFrameId; let particles = [];
+
+        function initFireworks() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; loopFireworks(); }
+        function stopFireworks() { cancelAnimationFrame(animationFrameId); ctx.clearRect(0, 0, canvas.width, canvas.height); particles = []; }
+
+        function createFirework(x, y) {
+            const count = 65;
+            const colors = ['#c9a0dc', '#e1bee7', '#ffffff', '#ff80ab', '#ff4081', '#ffeb3b'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i; const speed = Math.random() * 5 + 2;
+                particles.push({ x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color: color });
+            }
+        }
+
+        function loopFireworks() {
+            ctx.fillStyle = 'rgba(3, 1, 5, 0.25)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if (Math.random() < 0.07) { createFirework(Math.random() * canvas.width, Math.random() * (canvas.height * 0.55)); }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.038; p.alpha -= 0.012;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.shadowBlur = 8; ctx.shadowColor = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            animationFrameId = requestAnimationFrame(loopFireworks);
+        }
+
+        window.addEventListener('resize', () => { if(isFinalPage) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } });
+    </script>
+</body>
+</html>
